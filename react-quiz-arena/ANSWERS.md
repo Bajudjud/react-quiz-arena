@@ -13,8 +13,8 @@ P3:C, because 'strat' falls through to the reducer's default: case, which throws
 P4:A, because "A string of HTML" is wrong (0 / 120 points), and optionClass checks i === correct first (turning the right option green/teal), then i === answer (turning your chosen option red), and fades the remaining two options.
 P5:B, because clicking an option schedules a state update (answer), so the Next button has not been rendered yet while the click handler runs—nextRef.current is still null, causing a Console error when .focus() is called while Next still appears on the next render.
 P6:B, because when the game ends (status becomes 'finished'), App no longer renders <Timer>, so React unmounts <Timer> and runs the effect's cleanup function () => clearInterval(id).
-P7:
-P8:
+P7:B, because in development <StrictMode> mounts, unmounts, and remounts <Timer> twice—without a cleanup function, the first setInterval is never cleared and keeps ticking alongside the second one, dispatching 'tick' twice per real second.
+P8:B, because each call to useLocalStorage runs its own independent useState hook—one component updating its state updates localStorage, not the other component's separate React state.
 P9:
 P10:
 
