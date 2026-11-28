@@ -15,8 +15,8 @@ P5:B, because clicking an option schedules a state update (answer), so the Next 
 P6:B, because when the game ends (status becomes 'finished'), App no longer renders <Timer>, so React unmounts <Timer> and runs the effect's cleanup function () => clearInterval(id).
 P7:B, because in development <StrictMode> mounts, unmounts, and remounts <Timer> twice—without a cleanup function, the first setInterval is never cleared and keeps ticking alongside the second one, dispatching 'tick' twice per real second.
 P8:B, because each call to useLocalStorage runs its own independent useState hook—one component updating its state updates localStorage, not the other component's separate React state.
-P9:
-P10:
+P9:C, because typing the 3 letters of Ana updates name state 3 times, re-rendering FinishScreen and Leaderboard 3 times—and in development <StrictMode> renders components twice per render, logging sorting 6 times ($3 \times 2$).
+P10:B, because <Header/> is moved outside <SettingsContext>, so useContext(SettingsContext) returns the default value null instead of { difficulty, setDifficulty }, and destructuring { difficulty } from null throws a runtime error that blanks the page and logs in the Console.
 
 ## Part C · Bug hunt
 For each bug: what you saw, why it happened, and how you fixed it.

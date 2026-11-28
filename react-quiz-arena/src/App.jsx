@@ -1,15 +1,24 @@
 import { useReducer, useEffect } from 'react'
 import { quizReducer, initialState } from './quizReducer.js'
+import { useLocalStorage } from './useLocalStorage.js'
 import Header from './components/Header.jsx'
 import Message from './components/Message.jsx'
 import StartScreen from './components/StartScreen.jsx'
 import Question from './components/Question.jsx'
 import Progress from './components/Progress.jsx'
 import FinishScreen from './components/FinishScreen.jsx'
+import Timer from './components/Timer.jsx'
+import { SettingsContext } from './SettingsContext.js'
 
 function App() {
   const [state, dispatch] = useReducer(quizReducer, initialState)
-  const { questions, status, index, answer, points } = state
+  const { questions, status, index, answer, points, secondsLeft } = state
+  const [scores, setScores] = useLocalStorage('leaderboard', [])
+  const [difficulty, setDifficulty] = useLocalStorage('difficulty', 'normal')
+ 
+  function handleSave(name, points) {
+    setScores([...scores, { id: Date.now(), name, points, difficulty }])
+  }
 
   useEffect(() => {
     let ignore = false
@@ -33,16 +42,24 @@ function App() {
   }, [])
 
   return (
-    <div className="min-h-screen bg-stone-100 text-stone-800">
-      <main className="mx-auto max-w-xl px-6 py-10">
+     <SettingsContext value={{ difficulty, setDifficulty }}>
+      <div className="min-h-screen bg-stone-100 text-stone-800">
+        <main className="mx-auto max-w-xl px-6 py-10">
         <Header />
-        {status === 'loading' && <Message text="Loading questions..." />}
-        {status === 'error' && <Message text="Could not load the questions." />}
-        {status === 'ready' && (
-          <StartScreen count={questions.length} dispatch={dispatch} />
-        )}
-        {status === 'active' && (
+          {status === 'loading' && <Message text="Loading questions..." />}
+          {status === 'error' && (
+            <Message text="Could not load the questions." />
+          )}
+         {status === 'ready' && (
+            <StartScreen
+              count={questions.length}
+              scores={scores}
+                dispatch={dispatch}
+              />
+         )}
+          {status === 'active' && (
             <>
+              <Timer secondsLeft={secondsLeft} dispatch={dispatch} />
               <Progress
                 index={index}
                 total={questions.length}
@@ -56,16 +73,20 @@ function App() {
                 dispatch={dispatch}
               />
             </>
-            )}
+          )}
           {status === 'finished' && (
             <FinishScreen
               points={points}
               maxPoints={questions.length * 10}
+              timeUp={secondsLeft === 0}
+              scores={scores}
+              onSave={handleSave}
               dispatch={dispatch}
             />
           )}
-      </main>
-    </div>
+        </main>
+      </div>
+    </SettingsContext>   
   )
 }
 
